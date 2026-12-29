@@ -126,6 +126,10 @@ let activeCategory = "Tout";
 let visiblePhotos = [];
 let lightboxIndex = 0;
 let lastPreviewWidth = 0;
+let previewIndex = 0;
+let previewTimer = 0;
+let previewResetTimer = 0;
+let previewTransitionLocked = false;
 const focusPositions = { "": "50% 50%", haut: "50% 24%", bas: "50% 76%" };
 
 function categoriesFromPhotos(photos) {
@@ -209,6 +213,10 @@ function makePreviewCard(photo, repeated) {
 function renderPreviewCarousel() {
   const previewPhotos = catalog.filter(photo => photo.showInPreview === true);
   previewTrack.replaceChildren();
+  clearInterval(previewTimer);
+  clearTimeout(previewResetTimer);
+  previewIndex = 0;
+  previewTransitionLocked = false;
   previewSection.hidden = previewPhotos.length === 0;
   if (!previewPhotos.length) return;
 
@@ -228,12 +236,42 @@ function renderPreviewCarousel() {
   });
 
   previewTrack.append(copy);
-  requestAnimationFrame(() => {
-    previewTrack.style.setProperty(
-      "--loop-duration",
-      `${Math.max(48, group.scrollWidth / 18)}s`
-    );
-  });
+  previewTrack.style.transition = "none";
+  previewTrack.style.transform = "translate3d(0, 0, 0)";
+
+  if (!reducedMotion.matches) {
+    previewTimer = setInterval(stepPreviewCarousel, 5000);
+  }
+}
+
+function stepPreviewCarousel() {
+  if (previewTransitionLocked || document.hidden) return;
+
+  const groups = previewTrack.querySelectorAll(".marquee-group");
+  if (!groups.length) return;
+
+  const cards = groups[0].querySelectorAll(".preview-card");
+  if (!cards.length) return;
+
+  const step = cards[0].offsetWidth + 16;
+  previewIndex += 1;
+
+  if (previewIndex > cards.length) return;
+
+  previewTrack.style.transition =
+    "transform 700ms cubic-bezier(.4, 0, .2, 1)";
+  previewTrack.style.transform =
+    `translate3d(${-previewIndex * step}px, 0, 0)`;
+
+  if (previewIndex === cards.length) {
+    previewTransitionLocked = true;
+    previewResetTimer = setTimeout(() => {
+      previewTrack.style.transition = "none";
+      previewTrack.style.transform = "translate3d(0, 0, 0)";
+      previewIndex = 0;
+      previewTransitionLocked = false;
+    }, 750);
+  }
 }
 
 function updateLightbox() {

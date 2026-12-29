@@ -244,7 +244,6 @@ h1 span {
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marquee var(--loop-duration, 72s) linear infinite;
   will-change: transform;
 }
 
@@ -257,13 +256,7 @@ h1 span {
 
 .carousel-viewport:hover .marquee-track,
 .carousel-viewport:focus-within .marquee-track {
-  animation-play-state: paused;
-}
-
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
+  transition-duration: 700ms;
 }
 
 .preview-card {
