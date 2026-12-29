@@ -88,6 +88,29 @@ const catalog = [
     smallSrc: "Photos-web/Mouvement/Ping-pong/DSC_0008-800.jpg",
     alt: "Joueur de tennis de table en plein match",
     focus: "haut"
+  },
+  {
+    category: "Ping-pong",
+    group: "Mouvement",
+    src: "Photos-web/Mouvement/Ping-pong/DSC_0046-1800.jpg",
+    smallSrc: "Photos-web/Mouvement/Ping-pong/DSC_0046-800.jpg",
+    alt: "Joueur de tennis de table en pleine partie",
+    showInPreview: true,
+  },
+  {
+    category: "Ping-pong",
+    group: "Mouvement",
+    src: "Photos-web/Mouvement/Ping-pong/DSC_0056-1800.jpg",
+    smallSrc: "Photos-web/Mouvement/Ping-pong/DSC_0056-800.jpg",
+    alt: "Joueur de ping-pong pendant un échange",
+  },
+  {
+    category: "Ping-pong",
+    group: "Mouvement",
+    src: "Photos-web/Mouvement/Ping-pong/DSC_0067-1800.jpg",
+    smallSrc: "Photos-web/Mouvement/Ping-pong/DSC_0067-800.jpg",
+    alt: "Joueur de tennis de table à la table",
+    focus: "haut"
   }
 ];
 const filters = document.querySelector("#filters");
@@ -105,13 +128,46 @@ let visiblePhotos = [];
 let lightboxIndex = 0;
 let previewIsVisible = true;
 let pageIsScrolling = false;
+let previewHovered = false;
+let previewReady = false;
+let previewOffset = 0;
+let previewCycleWidth = 0;
+let previewAnimationFrame = 0;
+let previewLastFrame = 0;
 let scrollTimer;
 let lastPreviewWidth = 0;
 const focusPositions = { "": "50% 50%", haut: "50% 24%", bas: "50% 76%" };
 
 function updatePreviewPlayback() {
-  previewTrack.style.animationPlayState =
-    previewIsVisible && !pageIsScrolling && !document.hidden ? "" : "paused";
+  if (previewReady && previewIsVisible && !pageIsScrolling &&
+      !previewHovered && !document.hidden && !reducedMotion.matches) {
+    if (!previewAnimationFrame) previewAnimationFrame =
+      requestAnimationFrame(previewAnimationStep);
+  } else if (previewAnimationFrame) {
+    cancelAnimationFrame(previewAnimationFrame);
+    previewAnimationFrame = 0;
+  }
+}
+
+function previewAnimationStep(timestamp) {
+  if (!previewReady || !previewIsVisible || pageIsScrolling ||
+      previewHovered || document.hidden) {
+    previewAnimationFrame = 0;
+    previewLastFrame = 0;
+    return;
+  }
+
+  if (previewLastFrame) {
+    previewOffset += Math.min(48, Math.max(12, previewCycleWidth / 60)) *
+      Math.min((timestamp - previewLastFrame) / 1000, 0.05);
+  }
+  previewLastFrame = timestamp;
+
+  if (previewOffset >= previewCycleWidth) {
+    previewOffset %= previewCycleWidth;
+  }
+  previewTrack.style.transform = `translate3d(${-previewOffset}px, 0, 0)`;
+  previewAnimationFrame = requestAnimationFrame(previewAnimationStep);
 }
 
 function categoriesFromPhotos(photos) {
@@ -221,8 +277,28 @@ function renderPreviewCarousel() {
   });
 
   previewTrack.append(copy);
-  const duration = Math.max(28, group.getBoundingClientRect().width / 44);
-  previewTrack.style.setProperty("--loop-duration", `${duration}s`);
+  previewTrack.style.transform = "translate3d(0, 0, 0)";
+  previewOffset = 0;
+  previewCycleWidth = group.offsetWidth;
+  previewReady = false;
+  previewLastFrame = 0;
+  if (previewAnimationFrame) {
+    cancelAnimationFrame(previewAnimationFrame);
+    previewAnimationFrame = 0;
+  }
+
+  const uniqueImages = [...new Set(previewPhotos.map(photo => photo.smallSrc))]
+    .map(src => new Promise(resolve => {
+      const image = new Image();
+      image.onload = resolve;
+      image.onerror = resolve;
+      image.src = src;
+    }));
+
+  Promise.all(uniqueImages).then(() => {
+    previewReady = true;
+    updatePreviewPlayback();
+  });
 }
 
 function updateLightbox() {
@@ -249,6 +325,15 @@ previewTrack.addEventListener("click", event => {
   document.querySelector("#galerie").scrollIntoView({
     behavior: reducedMotion.matches ? "auto" : "smooth"
   });
+});
+
+previewViewport.addEventListener("mouseenter", () => {
+  previewHovered = true;
+  updatePreviewPlayback();
+});
+previewViewport.addEventListener("mouseleave", () => {
+  previewHovered = false;
+  updatePreviewPlayback();
 });
 
 gallery.addEventListener("click", event => {
