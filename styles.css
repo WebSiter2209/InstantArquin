@@ -77,16 +77,15 @@ header::after {
 }
 
 .brand,
-nav,
+.main-nav,
 .hero-copy {
   position: relative;
   z-index: 1;
 }
 
 .brand {
-  position: absolute;
-  top: 20px;
-  left: 8vw;
+  display: block;
+  line-height: 0;
 }
 
 .brand img {
@@ -97,14 +96,32 @@ nav,
   filter: drop-shadow(0 2px 6px #0008);
 }
 
-nav {
+.main-nav {
   position: absolute;
   top: 28px;
+  left: 8vw;
   right: 4vw;
   display: flex;
-  gap: 12px 30px;
+  align-items: center;
+  gap: 30px;
   font-size: 0.9rem;
   letter-spacing: 0.04em;
+}
+
+.main-nav .brand {
+  position: absolute;
+  top: -8px;
+  left: 0;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 12px 30px;
+}
+
+.nav-links {
+  margin-left: auto;
 }
 
 .hero-copy {
@@ -484,21 +501,30 @@ dialog button {
     padding: 7vh 6vw;
   }
 
-  nav {
-    top: 24px;
-    right: 5vw;
-    gap: 10px 15px;
+  .main-nav {
+    top: 14px;
+    right: 6vw;
+    left: 6vw;
+    display: grid;
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 4px;
     font-size: 0.8rem;
   }
 
-  .brand {
-    top: 14px;
-    left: 6vw;
+  .main-nav .brand {
+    position: static;
+    margin: 0;
   }
 
   .brand img {
     width: 54px;
     height: 54px;
+  }
+
+  .nav-links {
+    margin-left: 0;
+    gap: 10px;
   }
 
   .hero-copy {
@@ -528,15 +554,14 @@ dialog button {
 }
 
 @media (max-width: 520px) {
-  nav {
-    top: 82px;
+  .main-nav {
     right: 4vw;
     left: 4vw;
-    justify-content: flex-start;
+    white-space: nowrap;
   }
 
   .hero-copy {
-    padding-top: 120px;
+    padding-top: 90px;
   }
 
   .hero-actions {

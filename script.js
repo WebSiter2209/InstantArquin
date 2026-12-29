@@ -94,6 +94,7 @@ const filters = document.querySelector("#filters");
 const gallery = document.querySelector("#gallery-grid");
 const previewSection = document.querySelector("#apercu");
 const previewTrack = document.querySelector("#preview-track");
+const previewViewport = previewTrack.parentElement;
 const lightbox = document.querySelector("#lightbox");
 const lightboxImage = lightbox.querySelector("img");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -102,7 +103,16 @@ document.querySelector("#year").textContent = new Date().getFullYear();
 let activeCategory = "Tout";
 let visiblePhotos = [];
 let lightboxIndex = 0;
+let previewIsVisible = true;
+let pageIsScrolling = false;
+let scrollTimer;
+let lastPreviewWidth = 0;
 const focusPositions = { "": "50% 50%", haut: "50% 24%", bas: "50% 76%" };
+
+function updatePreviewPlayback() {
+  previewTrack.style.animationPlayState =
+    previewIsVisible && !pageIsScrolling && !document.hidden ? "" : "paused";
+}
 
 function categoriesFromPhotos(photos) {
   return [...new Set(photos.map(photo => photo.category))];
@@ -170,6 +180,7 @@ function selectCategory(category) {
 
 function makePreviewCard(photo, repeated) {
   const button = photoCard(photo, "preview-card");
+  button.querySelector("img").loading = "eager";
   const title = document.createElement("span");
   title.textContent = photo.category;
   button.append(title);
@@ -187,7 +198,6 @@ function renderPreviewCarousel() {
   previewSection.hidden = previewPhotos.length === 0;
   if (!previewPhotos.length) return;
 
-  const viewport = previewTrack.parentElement;
   const group = document.createElement("div");
   group.className = "marquee-group";
 
@@ -197,7 +207,7 @@ function renderPreviewCarousel() {
 
   previewTrack.append(group);
   const firstCardWidth = group.firstElementChild.getBoundingClientRect().width;
-  const fillWidth = viewport.clientWidth + firstCardWidth;
+  const fillWidth = previewViewport.clientWidth + firstCardWidth;
   while (group.scrollWidth < fillWidth) {
     for (const photo of previewPhotos) {
       group.append(makePreviewCard(photo, true));
@@ -260,9 +270,36 @@ lightbox.addEventListener("click", event => {
 renderFilters();
 renderGallery();
 renderPreviewCarousel();
+lastPreviewWidth = previewViewport.clientWidth;
 
 let resizeTimer;
 window.addEventListener("resize", () => {
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(renderPreviewCarousel, 150);
+  resizeTimer = setTimeout(() => {
+    const width = previewViewport.clientWidth;
+    if (width === lastPreviewWidth) return;
+    lastPreviewWidth = width;
+    renderPreviewCarousel();
+    updatePreviewPlayback();
+  }, 150);
 });
+
+if ("IntersectionObserver" in window) {
+  const previewObserver = new IntersectionObserver(([entry]) => {
+    previewIsVisible = entry.isIntersecting;
+    updatePreviewPlayback();
+  });
+  previewObserver.observe(previewSection);
+}
+
+window.addEventListener("scroll", () => {
+  pageIsScrolling = true;
+  updatePreviewPlayback();
+  clearTimeout(scrollTimer);
+  scrollTimer = setTimeout(() => {
+    pageIsScrolling = false;
+    updatePreviewPlayback();
+  }, 160);
+}, { passive: true });
+
+document.addEventListener("visibilitychange", updatePreviewPlayback);
