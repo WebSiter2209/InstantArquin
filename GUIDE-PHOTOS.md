@@ -6,9 +6,9 @@
    - `Photos/Mouvement/Course à pied/` pour la course.
    - `Photos/Mouvement/Football/` pour le football.
    - `Photos/Mouvement/Ping-pong/` pour le tennis de table.
-2. Ajoute une entrée pour chaque photo dans le tableau `catalog` au début de `script.js`, avec son chemin, son univers et son groupe. Toutes les entrées apparaissent dans la galerie. Pour afficher une photo dans le carrousel « 01 », ajoute `showInPreview: true`.
+2. Garde les originaux dans `Photos/` et ajoute les versions web dans `Photos-web/`, en conservant les mêmes sous-dossiers et avec les suffixes `-800.jpg` et `-1800.jpg`. Dans le tableau `catalog` de `script.js`, utilise le chemin `-1800.jpg` pour `src` et `-800.jpg` pour `smallSrc`. Toutes les entrées apparaissent dans la galerie. Pour afficher une photo dans le carrousel « 01 », ajoute `showInPreview: true`.
 3. Pour un nouvel univers, crée un dossier sous `Photos/Mouvement/` et utilise son nom dans le champ `category` de `script.js`.
-4. Publie les dossiers `Photos/`, `styles.css`, `script.js`, `site.html` et `index.html` ensemble.
+4. Publie les dossiers `Photos/` et `Photos-web/`, ainsi que `styles.css`, `script.js`, `site.html` et `index.html`.
 
 Formats acceptés : JPG, JPEG, PNG, WebP, AVIF et GIF. Un site statique ne peut pas découvrir automatiquement les fichiers d'un dossier ; la liste dans `script.js` doit donc être actualisée à la main.
 

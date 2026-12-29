@@ -2,28 +2,32 @@ const catalog = [
   {
     category: "Auto",
     group: "Auto",
-    src: "Photos/Auto/DSC_0015.jpg",
+    src: "Photos-web/Auto/DSC_0015-1800.jpg",
+    smallSrc: "Photos-web/Auto/DSC_0015-800.jpg",
     alt: "Détail de la roue et du phare d’une voiture de sport",
     focus: ""
   },
   {
     category: "Auto",
     group: "Auto",
-    src: "Photos/Auto/DSC_0005.jpg",
+    src: "Photos-web/Auto/DSC_0005-1800.jpg",
+    smallSrc: "Photos-web/Auto/DSC_0005-800.jpg",
     alt: "Gros plan sur le phare et la roue d’une voiture classique",
     focus: ""
   },
   {
     category: "Paysages",
     group: "Paysages",
-    src: "Photos/Paysages/DSC_0013.-1.png",
+    src: "Photos-web/Paysages/DSC_0013.-1-1800.jpg",
+    smallSrc: "Photos-web/Paysages/DSC_0013.-1-800.jpg",
     alt: "Coucher de soleil sur la côte et la mer",
     focus: ""
   },
   {
     category: "Paysages",
     group: "Paysages",
-    src: "Photos/Paysages/DSC_0006-1.png",
+    src: "Photos-web/Paysages/DSC_0006-1-1800.jpg",
+    smallSrc: "Photos-web/Paysages/DSC_0006-1-800.jpg",
     alt: "Falaises et mer sous un ciel bleu",
     showInPreview: true,
     focus: ""
@@ -31,27 +35,31 @@ const catalog = [
   {
     category: "Paysages",
     group: "Paysages",
-    src: "Photos/Paysages/DSC_0087.jpg",
+    src: "Photos-web/Paysages/DSC_0087-1800.jpg",
+    smallSrc: "Photos-web/Paysages/DSC_0087-800.jpg",
     alt: "Paysage classé dans la série paysages",
     focus: ""
   },
   {
     category: "Course à pied",
     group: "Mouvement",
-    src: "Photos/Mouvement/Course%20%C3%A0%20pied/DSC_0036.jpg",
+    src: "Photos-web/Mouvement/Course%20%C3%A0%20pied/DSC_0036-1800.jpg",
+    smallSrc: "Photos-web/Mouvement/Course%20%C3%A0%20pied/DSC_0036-800.jpg",
     alt: "Coureur en plein effort sur la route",
     focus: ""
   },
   {
     category: "Course à pied",
     group: "Mouvement",
-    src: "Photos/Mouvement/Course%20%C3%A0%20pied/DSC_0733.jpg",
+    src: "Photos-web/Mouvement/Course%20%C3%A0%20pied/DSC_0733-1800.jpg",
+    smallSrc: "Photos-web/Mouvement/Course%20%C3%A0%20pied/DSC_0733-800.jpg",
     alt: "Athlète en action pendant une épreuve sportive",
   },
   {
     category: "Football",
     group: "Mouvement",
-    src: "Photos/Mouvement/Football/gardien.png",
+    src: "Photos-web/Mouvement/Football/gardien-1800.jpg",
+    smallSrc: "Photos-web/Mouvement/Football/gardien-800.jpg",
     alt: "Gardien de but observant le terrain",
     showInPreview: true,
     focus: "haut"
@@ -59,14 +67,16 @@ const catalog = [
   {
     category: "Football",
     group: "Mouvement",
-    src: "Photos/Mouvement/Football/foot.png",
+    src: "Photos-web/Mouvement/Football/foot-1800.jpg",
+    smallSrc: "Photos-web/Mouvement/Football/foot-800.jpg",
     alt: "Joueur de football en action",
     focus: "haut"
   },
   {
     category: "Ping-pong",
     group: "Mouvement",
-    src: "Photos/Mouvement/Ping-pong/DSC_0029%20(1).jpg",
+    src: "Photos-web/Mouvement/Ping-pong/DSC_0029%20(1)-1800.jpg",
+    smallSrc: "Photos-web/Mouvement/Ping-pong/DSC_0029%20(1)-800.jpg",
     alt: "Échange intense autour de la table de ping-pong",
     showInPreview: true,
     focus: "haut"
@@ -74,7 +84,8 @@ const catalog = [
   {
     category: "Ping-pong",
     group: "Mouvement",
-    src: "Photos/Mouvement/Ping-pong/DSC_0008.jpg",
+    src: "Photos-web/Mouvement/Ping-pong/DSC_0008-1800.jpg",
+    smallSrc: "Photos-web/Mouvement/Ping-pong/DSC_0008-800.jpg",
     alt: "Joueur de tennis de table en plein match",
     focus: "haut"
   }
@@ -105,7 +116,7 @@ function photoCard(photo, className) {
   button.dataset.src = photo.src;
 
   const image = document.createElement("img");
-  image.src = photo.src;
+  image.src = photo.smallSrc;
   image.alt = photo.alt;
   image.loading = "lazy";
   const focus = photo.focus || "";
