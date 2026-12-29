@@ -117,7 +117,6 @@ const filters = document.querySelector("#filters");
 const gallery = document.querySelector("#gallery-grid");
 const previewSection = document.querySelector("#apercu");
 const previewTrack = document.querySelector("#preview-track");
-const previewViewport = previewTrack.parentElement;
 const lightbox = document.querySelector("#lightbox");
 const lightboxImage = lightbox.querySelector("img");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -126,49 +125,8 @@ document.querySelector("#year").textContent = new Date().getFullYear();
 let activeCategory = "Tout";
 let visiblePhotos = [];
 let lightboxIndex = 0;
-let previewIsVisible = true;
-let pageIsScrolling = false;
-let previewHovered = false;
-let previewReady = false;
-let previewOffset = 0;
-let previewCycleWidth = 0;
-let previewAnimationFrame = 0;
-let previewLastFrame = 0;
-let scrollTimer;
 let lastPreviewWidth = 0;
 const focusPositions = { "": "50% 50%", haut: "50% 24%", bas: "50% 76%" };
-
-function updatePreviewPlayback() {
-  if (previewReady && previewIsVisible && !pageIsScrolling &&
-      !previewHovered && !document.hidden && !reducedMotion.matches) {
-    if (!previewAnimationFrame) previewAnimationFrame =
-      requestAnimationFrame(previewAnimationStep);
-  } else if (previewAnimationFrame) {
-    cancelAnimationFrame(previewAnimationFrame);
-    previewAnimationFrame = 0;
-  }
-}
-
-function previewAnimationStep(timestamp) {
-  if (!previewReady || !previewIsVisible || pageIsScrolling ||
-      previewHovered || document.hidden) {
-    previewAnimationFrame = 0;
-    previewLastFrame = 0;
-    return;
-  }
-
-  if (previewLastFrame) {
-    previewOffset += Math.min(48, Math.max(12, previewCycleWidth / 60)) *
-      Math.min((timestamp - previewLastFrame) / 1000, 0.05);
-  }
-  previewLastFrame = timestamp;
-
-  if (previewOffset >= previewCycleWidth) {
-    previewOffset %= previewCycleWidth;
-  }
-  previewTrack.style.transform = `translate3d(${-previewOffset}px, 0, 0)`;
-  previewAnimationFrame = requestAnimationFrame(previewAnimationStep);
-}
 
 function categoriesFromPhotos(photos) {
   return [...new Set(photos.map(photo => photo.category))];
@@ -262,13 +220,6 @@ function renderPreviewCarousel() {
   }
 
   previewTrack.append(group);
-  const firstCardWidth = group.firstElementChild.getBoundingClientRect().width;
-  const fillWidth = previewViewport.clientWidth + firstCardWidth;
-  while (group.scrollWidth < fillWidth) {
-    for (const photo of previewPhotos) {
-      group.append(makePreviewCard(photo, true));
-    }
-  }
 
   const copy = group.cloneNode(true);
   copy.setAttribute("aria-hidden", "true");
@@ -277,27 +228,11 @@ function renderPreviewCarousel() {
   });
 
   previewTrack.append(copy);
-  previewTrack.style.transform = "translate3d(0, 0, 0)";
-  previewOffset = 0;
-  previewCycleWidth = group.offsetWidth;
-  previewReady = false;
-  previewLastFrame = 0;
-  if (previewAnimationFrame) {
-    cancelAnimationFrame(previewAnimationFrame);
-    previewAnimationFrame = 0;
-  }
-
-  const uniqueImages = [...new Set(previewPhotos.map(photo => photo.smallSrc))]
-    .map(src => new Promise(resolve => {
-      const image = new Image();
-      image.onload = resolve;
-      image.onerror = resolve;
-      image.src = src;
-    }));
-
-  Promise.all(uniqueImages).then(() => {
-    previewReady = true;
-    updatePreviewPlayback();
+  requestAnimationFrame(() => {
+    previewTrack.style.setProperty(
+      "--loop-duration",
+      `${Math.max(48, group.scrollWidth / 18)}s`
+    );
   });
 }
 
@@ -327,15 +262,6 @@ previewTrack.addEventListener("click", event => {
   });
 });
 
-previewViewport.addEventListener("mouseenter", () => {
-  previewHovered = true;
-  updatePreviewPlayback();
-});
-previewViewport.addEventListener("mouseleave", () => {
-  previewHovered = false;
-  updatePreviewPlayback();
-});
-
 gallery.addEventListener("click", event => {
   const card = event.target.closest(".gallery-card");
   if (card) openLightbox(Number(card.dataset.photoIndex));
@@ -355,36 +281,15 @@ lightbox.addEventListener("click", event => {
 renderFilters();
 renderGallery();
 renderPreviewCarousel();
-lastPreviewWidth = previewViewport.clientWidth;
+lastPreviewWidth = previewTrack.parentElement.clientWidth;
 
 let resizeTimer;
 window.addEventListener("resize", () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
-    const width = previewViewport.clientWidth;
+    const width = previewTrack.parentElement.clientWidth;
     if (width === lastPreviewWidth) return;
     lastPreviewWidth = width;
     renderPreviewCarousel();
-    updatePreviewPlayback();
   }, 150);
 });
-
-if ("IntersectionObserver" in window) {
-  const previewObserver = new IntersectionObserver(([entry]) => {
-    previewIsVisible = entry.isIntersecting;
-    updatePreviewPlayback();
-  });
-  previewObserver.observe(previewSection);
-}
-
-window.addEventListener("scroll", () => {
-  pageIsScrolling = true;
-  updatePreviewPlayback();
-  clearTimeout(scrollTimer);
-  scrollTimer = setTimeout(() => {
-    pageIsScrolling = false;
-    updatePreviewPlayback();
-  }, 160);
-}, { passive: true });
-
-document.addEventListener("visibilitychange", updatePreviewPlayback);
